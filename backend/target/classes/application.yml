@@ -1,0 +1,73 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: securevault-backend
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://db.supabase.co:5432/postgres}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:SecureVaultPostgresPass2026!}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      idle-timeout: 300000
+      connection-timeout: 20000
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2000ms
+
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 105MB
+
+# Security Configuration
+securevault:
+  jwt:
+    secret: ${JWT_SECRET:dGhpc19pc19hX3Zlcnlfc2VjdXJlX2Flc18yNTZfa3BzeV9rZXlfZm9yX3NlY3VyZXZhdWx0X2VudGVycHJpc2VfYXBwbGljYXRpb25fMjAyNl9zZWNyZXQ=}
+    access-token-expiration-ms: 900000 # 15 minutes
+    refresh-token-expiration-ms: 604800000 # 7 days
+    issuer: securevault-auth-server
+
+  encryption:
+    master-key: ${ENCRYPTION_MASTER_KEY:4f8a12b9c3e7d5a0123456789abcdef0123456789abcdef0123456789abcdef0}
+
+  supabase:
+    url: ${SUPABASE_URL:https://xyzcompany.supabase.co}
+    service-role-key: ${SUPABASE_KEY:eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.dummy_key}
+    storage-bucket: ${SUPABASE_BUCKET:securevault-encrypted-docs}
+
+  rate-limiting:
+    enabled: true
+    login-limit-per-minute: 5
+    upload-limit-per-minute: 10
+    api-limit-per-minute: 120
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
