@@ -6,9 +6,9 @@ services:
     ports:
       - "8080:8080"
     environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-db:5432/securevault
-      - SPRING_DATASOURCE_USERNAME=postgres
-      - SPRING_DATASOURCE_PASSWORD=SecureVaultPostgresPass2026!
+      - SPRING_DATASOURCE_URL=jdbc:postgresql:postgresql://aws-1-ap-northeast-2.pooler.supabase.com:6543/postgres
+      - SPRING_DATASOURCE_USERNAME=postgres.njusrhkqxufhruetohzh
+      - SPRING_DATASOURCE_PASSWORD=Luffy@1234.5
       - REDIS_HOST=redis-cache
       - REDIS_PORT=6379
       - JWT_SECRET=dGhpc19pc19hX3Zlcnlfc2VjdXJlX2Flc18yNTZfa3BzeV9rZXlfZm9yX3NlY3VyZXZhdWx0X2VudGVycHJpc2VfYXBwbGljYXRpb25fMjAyNl_zZWNyZXQ=
