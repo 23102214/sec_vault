@@ -3,7 +3,7 @@ import { axiosInstance } from './axiosInstance';
 export const auditService = {
   async fetchAuditLogs(params) {
     try {
-      const res = await axiosInstance.get('/audit-logs', { params });
+      const res = await axiosInstance.get('/audit', { params });
       return res.data;
     } catch (e) {
       return null;

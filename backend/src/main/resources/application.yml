@@ -8,9 +8,9 @@ spring:
     name: securevault-backend
 
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://db.supabase.co:5432/postgres}
-    username: ${SPRING_DATASOURCE_USERNAME:postgres}
-    password: ${SPRING_DATASOURCE_PASSWORD:SecureVaultPostgresPass2026!}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://aws-1-ap-northeast-2.pooler.supabase.com:6543/postgres}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres.njusrhkqxufhruetohzh}
+    password: ${SPRING_DATASOURCE_PASSWORD:Luffy@1234.5}
     driver-class-name: org.postgresql.Driver
     hikari:
       maximum-pool-size: 20
@@ -20,7 +20,7 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     show-sql: false
     properties:
       hibernate:
@@ -41,7 +41,7 @@ spring:
 # Security Configuration
 securevault:
   jwt:
-    secret: ${JWT_SECRET:dGhpc19pc19hX3Zlcnlfc2VjdXJlX2Flc18yNTZfa3BzeV9rZXlfZm9yX3NlY3VyZXZhdWx0X2VudGVycHJpc2VfYXBwbGljYXRpb25fMjAyNl9zZWNyZXQ=}
+    secret: ${JWT_SECRET:gFXc1FYgsHmxKnfikMPAr5yg4kDGxHQawb0sORIuc3milL8GNxJd41Nf6N6fMVMfOsGSKdKAeh9Bs+EOb6qlIw==}
     access-token-expiration-ms: 900000 # 15 minutes
     refresh-token-expiration-ms: 604800000 # 7 days
     issuer: securevault-auth-server
@@ -51,7 +51,7 @@ securevault:
 
   supabase:
     url: ${SUPABASE_URL:https://xyzcompany.supabase.co}
-    service-role-key: ${SUPABASE_KEY:eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.dummy_key}
+    service-role-key: ${SUPABASE_KEY:eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5qdXNyaGtxeHVmaHJ1ZXRvaHpoIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4NTIzMTUwNiwiZXhwIjoyMTAwODA3NTA2fQ.uv8juWmvCZMTaRPw4h64oaiLlNvgtqs4nXz72z2iNZI}
     storage-bucket: ${SUPABASE_BUCKET:securevault-encrypted-docs}
 
   rate-limiting:

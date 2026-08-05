@@ -11,7 +11,7 @@ services:
       - SPRING_DATASOURCE_PASSWORD=Luffy@1234.5
       - REDIS_HOST=redis-cache
       - REDIS_PORT=6379
-      - JWT_SECRET=dGhpc19pc19hX3Zlcnlfc2VjdXJlX2Flc18yNTZfa3BzeV9rZXlfZm9yX3NlY3VyZXZhdWx0X2VudGVycHJpc2VfYXBwbGljYXRpb25fMjAyNl_zZWNyZXQ=
+      - JWT_SECRET=gFXc1FYgsHmxKnfikMPAr5yg4kDGxHQawb0sORIuc3milL8GNxJd41Nf6N6fMVMfOsGSKdKAeh9Bs+EOb6qlIw==
     depends_on:
       - postgres-db
       - redis-cache

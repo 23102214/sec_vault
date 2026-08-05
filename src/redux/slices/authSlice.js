@@ -29,14 +29,7 @@ const authSlice = createSlice({
     setRole: (state, action) => {
       state.role = action.payload;
       if (state.user) {
-        state.user.role = action.payload;
-        if (action.payload === 'ADMIN') {
-          state.user.name = 'Alex Vance (Admin)';
-        } else if (action.payload === 'MANAGER') {
-          state.user.name = 'Sarah Jenkins (Manager)';
-        } else {
-          state.user.name = 'David Chen (Employee)';
-        }
+       state.user.role = action.payload;
       }
     },
     logout: (state) => {

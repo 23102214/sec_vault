@@ -23,6 +23,8 @@ export const authService = {
       const response = await axiosInstance.post('/auth/register', userData);
       return response.data;
     } catch (err) {
+      // Only use local fallback when truly offline (no HTTP response)
+      if (err.response) throw err;
       const { name, email, password, role, department } = userData;
       if (!email || !password || !name) {
         throw new Error('Name, email, and password are required for registration');
@@ -38,7 +40,8 @@ export const authService = {
         id: 'usr-' + Date.now(),
         name,
         email: email.toLowerCase(),
-        password,
+        // Note: password is NOT stored — offline fallback uses email as identity only
+        passwordHash: '[offline-mode]',
         role: role || 'EMPLOYEE',
         department: department || 'General Operations',
         avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=250',
@@ -58,9 +61,17 @@ export const authService = {
 
   async login(credentials) {
     try {
-      const response = await axiosInstance.post('/auth/login', credentials);
+      // Normalize field: backend expects 'identifier', not 'email'
+      const payload = {
+        identifier: credentials.identifier || credentials.email,
+        password: credentials.password,
+        role: credentials.role,
+      };
+      const response = await axiosInstance.post('/auth/login', payload);
       return response.data;
     } catch (err) {
+      // Only use local fallback when truly offline (no HTTP response)
+      if (err.response) throw err;
       const { email, identifier, password, role } = credentials;
       const inputId = (identifier || email || '').toLowerCase().trim();
 

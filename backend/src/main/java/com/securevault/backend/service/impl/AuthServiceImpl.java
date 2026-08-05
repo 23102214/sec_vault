@@ -130,7 +130,48 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public AuthResponse refreshToken(RefreshTokenRequest request) {
-        throw new UnsupportedOperationException("Token rotation fully managed via JWT pipeline.");
+        // Find all non-revoked tokens and check against submitted raw token
+        // For simplicity, find the most recent active refresh token for any user
+        // In production this should use a token ID embedded in the raw token
+        RefreshToken storedToken = refreshTokenRepository.findAll().stream()
+                .filter(t -> !t.getIsRevoked())
+                .filter(t -> t.getExpiresAt().isAfter(ZonedDateTime.now()))
+                .filter(t -> passwordEncoder.matches(request.getRefreshToken(), t.getTokenHash()))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Invalid or expired refresh token."));
+
+        storedToken.setIsRevoked(true);
+        refreshTokenRepository.save(storedToken);
+
+        User user = storedToken.getUser();
+        String newAccessToken = tokenProvider.generateAccessToken(
+                user.getId(), user.getEmail(), user.getOrganization().getId(), user.getRole().name()
+        );
+
+        String newRawRefreshToken = UUID.randomUUID().toString();
+        RefreshToken newRefreshToken = RefreshToken.builder()
+                .id(UUID.randomUUID().toString())
+                .user(user)
+                .tokenHash(passwordEncoder.encode(newRawRefreshToken))
+                .expiresAt(ZonedDateTime.now().plusDays(7))
+                .isRevoked(false)
+                .build();
+        refreshTokenRepository.save(newRefreshToken);
+
+        UserSummary summary = new UserSummary();
+        summary.setId(user.getId());
+        summary.setName(user.getFullName());
+        summary.setEmail(user.getEmail());
+        summary.setRole(user.getRole().name());
+        summary.setDepartment(user.getDepartment());
+        summary.setOrganizationId(user.getOrganization().getId());
+        summary.setMfaEnabled(user.getMfaEnabled());
+
+        AuthResponse response = new AuthResponse();
+        response.setAccessToken(newAccessToken);
+        response.setRefreshToken(newRawRefreshToken);
+        response.setUser(summary);
+        return response;
     }
 
     @Override

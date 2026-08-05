@@ -2,11 +2,13 @@ package com.securevault.backend.controller;
 
 import com.securevault.backend.dto.ApiResponse;
 import com.securevault.backend.dto.AuthDTOs.*;
+import com.securevault.backend.security.UserPrincipal;
 import com.securevault.backend.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -36,5 +38,13 @@ public class AuthController {
     public ResponseEntity<ApiResponse<AuthResponse>> refresh(@Valid @RequestBody RefreshTokenRequest request) {
         AuthResponse response = authService.refreshToken(request);
         return ResponseEntity.ok(ApiResponse.success(response, "Access token refreshed"));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<ApiResponse<Void>> logout(@AuthenticationPrincipal UserPrincipal user) {
+        if (user != null) {
+            authService.logout(user.getId(), null);
+        }
+        return ResponseEntity.ok(ApiResponse.success(null, "Logged out successfully"));
     }
 }
