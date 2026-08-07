@@ -4,5 +4,6 @@ public enum Classification {
     PUBLIC,
     INTERNAL,
     CONFIDENTIAL,
-    RESTRICTED
+    RESTRICTED,
+    TOP_SECRET
 }

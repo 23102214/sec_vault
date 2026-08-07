@@ -22,6 +22,9 @@ const documentSlice = createSlice({
   name: 'documents',
   initialState,
   reducers: {
+    setDocuments: (state, action) => {
+      state.documents = action.payload;
+    },
     addDocument: (state, action) => {
       // Unshift new uploaded document to top
       state.documents.unshift(action.payload);
@@ -100,6 +103,7 @@ const documentSlice = createSlice({
 });
 
 export const {
+  setDocuments,
   addDocument,
   updateDocument,
   deleteDocument,

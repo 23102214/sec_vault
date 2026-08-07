@@ -105,9 +105,18 @@ public class DocumentServiceImpl implements DocumentService {
 
     @Override
     public List<DocumentResponse> getAllDocuments(String orgId, String userId, String role) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
         List<Document> docs;
-        if ("ADMIN".equals(role) || "MANAGER".equals(role)) {
+        if ("ADMIN".equals(role)) {
             docs = documentRepository.findByOrganizationIdAndIsDeletedFalse(orgId);
+        } else if ("MANAGER".equals(role)) {
+            if (user.getDepartment() != null && !user.getDepartment().trim().isEmpty()) {
+                docs = documentRepository.findByOrganizationIdAndOwnerDepartmentAndIsDeletedFalse(orgId, user.getDepartment());
+            } else {
+                docs = documentRepository.findByOrganizationIdAndOwnerIdAndIsDeletedFalse(orgId, userId);
+            }
         } else {
             docs = documentRepository.findByOrganizationIdAndOwnerIdAndIsDeletedFalse(orgId, userId);
         }
@@ -116,7 +125,7 @@ public class DocumentServiceImpl implements DocumentService {
 
     @Override
     @Transactional
-    public void deleteDocument(String documentId, String orgId, String userId, String userEmail, String ip, String userAgent) {
+    public void deleteDocument(String documentId, String orgId, String userId, String userEmail, String ip, String userAgent) throws Exception {
         Document document = documentRepository.findByIdAndOrganizationId(documentId, orgId)
                 .orElseThrow(() -> new RuntimeException("Document not found"));
 

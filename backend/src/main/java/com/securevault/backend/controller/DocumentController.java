@@ -67,7 +67,7 @@ public class DocumentController {
     public ResponseEntity<ApiResponse<Void>> delete(
             @PathVariable("id") String id,
             @AuthenticationPrincipal UserPrincipal user,
-            HttpServletRequest request) {
+            HttpServletRequest request) throws Exception {
 
         documentService.deleteDocument(
                 id, user.getOrganizationId(), user.getId(), user.getEmail(),

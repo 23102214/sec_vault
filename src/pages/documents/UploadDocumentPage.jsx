@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { UploadCloud, FileText, CheckCircle, ShieldCheck, Lock, Key, X, AlertTriangle } from 'lucide-react';
+import { UploadCloud, CheckCircle, ShieldCheck } from 'lucide-react';
 import { useDocuments } from '../../hooks/useDocuments';
-import { calculateFileSHA256, generateEncryptionKeyMetadata } from '../../utils/cryptoUtils';
+import { calculateFileSHA256 } from '../../utils/cryptoUtils';
 import { formatBytes } from '../../utils/formatters';
 import toast from 'react-hot-toast';
 
@@ -50,26 +50,36 @@ export function UploadDocumentPage() {
     setIsEncrypting(true);
     setProgress(20);
 
-    // Simulate client-side encryption stream progress
     setTimeout(() => setProgress(60), 300);
     setTimeout(async () => {
-      setProgress(100);
+      try {
+        setProgress(100);
 
-      const tags = tagsInput
-        .split(',')
-        .map((t) => t.trim())
-        .filter(Boolean);
+        const tags = tagsInput
+          .split(',')
+          .map((t) => t.trim())
+          .filter(Boolean);
 
-      await uploadNewDocument(selectedFile, {
-        title: title || selectedFile.name,
-        classification,
-        accessLevel,
-        description,
-        tags,
-      });
+        await uploadNewDocument(selectedFile, {
+          title: title || selectedFile.name,
+          classification,
+          accessLevel,
+          description,
+          tags,
+        });
 
-      toast.success(`Document Encrypted with AES-256-GCM and stored!`);
-      navigate('/app/documents');
+        toast.success('Document encrypted and stored!');
+        navigate('/app/documents');
+      } catch (err) {
+        const message =
+          err?.response?.data?.message ||
+          err?.response?.data?.error ||
+          err?.message ||
+          'Upload failed. Please check the backend logs.';
+        toast.error(message);
+      } finally {
+        setIsEncrypting(false);
+      }
     }, 700);
   };
 

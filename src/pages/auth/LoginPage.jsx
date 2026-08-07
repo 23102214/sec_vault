@@ -11,24 +11,9 @@ export function LoginPage() {
 
   const registeredEmail = location.state?.registeredEmail;
 
-  const [identifier, setIdentifier] = useState(registeredEmail || 'admin@securevault.io');
-  const [password, setPassword] = useState(registeredEmail ? '' : 'EnterprisePass2026!');
-  const [rolePreset, setRolePreset] = useState('ADMIN');
+  const [identifier, setIdentifier] = useState(registeredEmail || '');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-
-  const handleQuickRoleSelect = (selectedRole) => {
-    setRolePreset(selectedRole);
-    if (selectedRole === 'ADMIN') {
-      setIdentifier('admin@securevault.io');
-      setPassword('EnterprisePass2026!');
-    } else if (selectedRole === 'MANAGER') {
-      setIdentifier('manager@securevault.io');
-      setPassword('EnterprisePass2026!');
-    } else {
-      setIdentifier('employee@securevault.io');
-      setPassword('EnterprisePass2026!');
-    }
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -42,8 +27,8 @@ export function LoginPage() {
     }
 
     try {
-      await login({ identifier, email: identifier, password, role: rolePreset });
-      toast.success(`Successfully authenticated as ${rolePreset}`);
+      await login({ identifier, email: identifier, password });
+      toast.success(`Successfully authenticated`);
       navigate('/app/dashboard');
     } catch (err) {
       toast.error(typeof err === 'string' ? err : err?.message || 'Authentication failed');
@@ -81,29 +66,7 @@ export function LoginPage() {
           </div>
         )}
 
-        {/* Quick Role Switcher Presets */}
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-            <span className="uppercase tracking-wider">Demo Quick Presets</span>
-            <span className="text-[10px] text-slate-400 font-normal">Click to test instant roles</span>
-          </div>
-          <div className="grid grid-cols-3 gap-2">
-            {['ADMIN', 'MANAGER', 'EMPLOYEE'].map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => handleQuickRoleSelect(r)}
-                className={`py-2 px-1 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                  rolePreset === r
-                    ? 'bg-blue-50 text-[#0A5BD3] border-blue-200 dark:bg-blue-500/20 dark:text-blue-400 dark:border-blue-500/50 shadow-2xs'
-                    : 'bg-slate-50 text-slate-600 border-slate-200 dark:bg-slate-950 dark:text-slate-400 dark:border-slate-800 hover:border-slate-300'
-                }`}
-              >
-                {r}
-              </button>
-            ))}
-          </div>
-        </div>
+
 
         {/* Error Alert */}
         {error && (

@@ -12,6 +12,7 @@ import java.util.Optional;
 public interface DocumentRepository extends JpaRepository<Document, String>, JpaSpecificationExecutor<Document> {
     List<Document> findByOrganizationIdAndIsDeletedFalse(String organizationId);
     List<Document> findByOrganizationIdAndOwnerIdAndIsDeletedFalse(String organizationId, String ownerId);
+    List<Document> findByOrganizationIdAndOwnerDepartmentAndIsDeletedFalse(String organizationId, String department);
     Optional<Document> findByIdAndOrganizationId(String id, String organizationId);
     long countByOrganizationIdAndIsDeletedFalse(String organizationId);
 }

@@ -49,19 +49,19 @@ export function AppRoutes() {
           <Route path="documents/shared" element={<SharedDocumentsPage />} />
           <Route path="documents/upload" element={<UploadDocumentPage />} />
           <Route path="documents/trash" element={<TrashDocumentsPage />} />
-          <Route path="audit" element={<AuditLogsPage />} />
-          <Route path="analytics" element={<AnalyticsPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="settings" element={<SettingsPage />} />
 
           {/* Admin & Manager Restricted Routes */}
           <Route element={<RoleGuard allowedRoles={[ROLES.ADMIN, ROLES.MANAGER]} />}>
-            <Route path="users" element={<UsersListPage />} />
+            <Route path="audit" element={<AuditLogsPage />} />
+            <Route path="analytics" element={<AnalyticsPage />} />
           </Route>
 
           {/* Admin Only Routes */}
           <Route element={<RoleGuard allowedRoles={[ROLES.ADMIN]} />}>
+            <Route path="users" element={<UsersListPage />} />
             <Route path="roles" element={<RoleManagementPage />} />
           </Route>
         </Route>

@@ -33,7 +33,6 @@ export function UsersListPage() {
       role,
       department,
       status: 'ACTIVE',
-      avatar: `https://images.unsplash.com/photo-${1500000000000 + Math.floor(Math.random() * 100000)}?auto=format&fit=crop&q=80&w=250`,
       joinedAt: new Date().toISOString(),
     };
     dispatch(addUser(newUser));

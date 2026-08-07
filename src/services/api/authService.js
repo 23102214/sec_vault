@@ -21,7 +21,12 @@ export const authService = {
   async register(userData) {
     try {
       const response = await axiosInstance.post('/auth/register', userData);
-      return response.data;
+      const payload = response.data?.data || response.data;
+      return {
+        token: payload.accessToken || payload.token,
+        refreshToken: payload.refreshToken,
+        user: payload.user,
+      };
     } catch (err) {
       // Only use local fallback when truly offline (no HTTP response)
       if (err.response) throw err;
@@ -44,7 +49,6 @@ export const authService = {
         passwordHash: '[offline-mode]',
         role: role || 'EMPLOYEE',
         department: department || 'General Operations',
-        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=250',
         mfaEnabled: true,
         createdAt: new Date().toISOString(),
       };
@@ -68,7 +72,12 @@ export const authService = {
         role: credentials.role,
       };
       const response = await axiosInstance.post('/auth/login', payload);
-      return response.data;
+      const responsePayload = response.data?.data || response.data;
+      return {
+        token: responsePayload.accessToken || responsePayload.token,
+        refreshToken: responsePayload.refreshToken,
+        user: responsePayload.user,
+      };
     } catch (err) {
       // Only use local fallback when truly offline (no HTTP response)
       if (err.response) throw err;
@@ -125,7 +134,6 @@ export const authService = {
           email: inputId.includes('@') ? inputId : `${inputId.toLowerCase()}@securevault.io`,
           role: selectedRole,
           department: selectedRole === 'ADMIN' ? 'Cybersecurity Architecture' : selectedRole === 'MANAGER' ? 'Risk & Compliance' : 'General Operations',
-          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=250',
           mfaEnabled: true,
           lastLogin: new Date().toISOString(),
         },
@@ -163,7 +171,12 @@ export const authService = {
   async refreshToken(refreshToken) {
     try {
       const response = await axiosInstance.post('/auth/refresh', { refreshToken });
-      return response.data;
+      const payload = response.data?.data || response.data;
+      return {
+        token: payload.accessToken || payload.token,
+        refreshToken: payload.refreshToken,
+        user: payload.user,
+      };
     } catch (err) {
       return { token: 'refreshed-token-' + Date.now() };
     }

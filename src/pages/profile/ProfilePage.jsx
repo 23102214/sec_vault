@@ -43,11 +43,9 @@ export function ProfilePage() {
             <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 border-b border-slate-200 dark:border-slate-800 pb-2">Identity Credentials</h3>
 
             <div className="flex items-center gap-4 py-2">
-              <img
-                src={user?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=250'}
-                alt="Avatar"
-                className="w-16 h-16 rounded-2xl border-2 border-[#0A5BD3]/40 object-cover"
-              />
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center text-xl font-extrabold shadow-md flex-shrink-0">
+                {user?.name?.charAt(0)?.toUpperCase() || 'U'}
+              </div>
               <div>
                 <span className="text-sm font-bold text-slate-900 dark:text-slate-100">{user?.name}</span>
                 <p className="text-[11px] text-[#0A5BD3] dark:text-blue-400 font-mono mt-0.5 font-semibold">Role: {user?.role}</p>

@@ -17,8 +17,7 @@ export const documentService = {
       });
       return response.data;
     } catch (err) {
-      // In local mode without backend, return structured doc object
-      return { success: true };
+      throw err;
     }
   },
 

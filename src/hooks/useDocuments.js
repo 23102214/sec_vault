@@ -1,5 +1,6 @@
 import { useSelector, useDispatch } from 'react-redux';
 import {
+  setDocuments,
   addDocument,
   deleteDocument,
   toggleFavorite,
@@ -11,8 +12,8 @@ import {
   restoreFromTrash,
   permanentDelete,
 } from '../redux/slices/documentSlice';
-import { calculateFileSHA256, generateEncryptionKeyMetadata } from '../utils/cryptoUtils';
 import { useWebSocket } from '../contexts/WebSocketContext';
+import { documentService } from '../services/api/documentService';
 
 export function useDocuments() {
   const dispatch = useDispatch();
@@ -21,6 +22,17 @@ export function useDocuments() {
   );
   const { user } = useSelector((state) => state.auth);
   const { emitEvent } = useWebSocket();
+
+  const fetchAndSetDocuments = async () => {
+    try {
+      const response = await documentService.fetchDocuments();
+      if (response && response.success) {
+        dispatch(setDocuments(response.data));
+      }
+    } catch (err) {
+      console.error('Failed to fetch documents', err);
+    }
+  };
 
   // Filter & Search Logic
   const filteredDocuments = documents.filter((doc) => {
@@ -44,34 +56,28 @@ export function useDocuments() {
   });
 
   const uploadNewDocument = async (file, metadata = {}) => {
-    const checksum = await calculateFileSHA256(file);
-    const kmsKey = generateEncryptionKeyMetadata();
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('title', metadata.title || file.name);
+    formData.append('category', metadata.category || 'General');
+    formData.append('classification', metadata.classification || 'CONFIDENTIAL');
 
-    const newDoc = {
-      id: 'doc-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
-      title: metadata.title || file.name,
-      fileName: file.name,
-      fileSize: file.size,
-      fileType: file.type || 'application/octet-stream',
-      classification: metadata.classification || 'CONFIDENTIAL',
-      owner: user?.name || 'Current User',
-      ownerEmail: user?.email || 'user@securevault.io',
-      uploadedAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      encryptionAlgorithm: kmsKey.algorithm,
-      checksumSHA256: checksum,
-      kmsKeyId: kmsKey.keyId,
-      accessLevel: metadata.accessLevel || 'RESTRICTED',
-      tags: metadata.tags || ['Enterprise', 'Encrypted'],
-      description: metadata.description || 'Uploaded via SecureVault Zero-Trust Gateway.',
-      version: '1.0.0',
-      sharedWith: metadata.sharedWith || [],
-      downloadsCount: 0,
-    };
+    const response = await documentService.uploadDocument(formData);
 
-    dispatch(addDocument(newDoc));
-    emitEvent('DOCUMENT_UPLOADED', { title: newDoc.title, classification: newDoc.classification, uploadedBy: user?.name });
-    return newDoc;
+    if (!response?.success || !response?.data) {
+      throw new Error(response?.message || 'Document upload failed');
+    }
+
+    const uploadedDoc = response.data;
+
+    dispatch(addDocument(uploadedDoc));
+    emitEvent('DOCUMENT_UPLOADED', {
+      title: uploadedDoc.title,
+      classification: uploadedDoc.classification,
+      uploadedBy: user?.name,
+    });
+
+    return uploadedDoc;
   };
 
   return {
@@ -83,6 +89,7 @@ export function useDocuments() {
     selectedDocument,
     filters,
     uploadNewDocument,
+    fetchAndSetDocuments,
     deleteDoc: (id) => dispatch(deleteDocument(id)),
     permanentDeleteDoc: (id) => dispatch(permanentDelete(id)),
     restoreDoc: (id) => dispatch(restoreFromTrash(id)),

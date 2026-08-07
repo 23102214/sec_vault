@@ -3,7 +3,6 @@ package com.securevault.backend.storage;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -31,6 +30,7 @@ public class SupabaseStorageService {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(uploadUrl))
                 .header("Authorization", "Bearer " + serviceRoleKey)
+                .header("apikey", serviceRoleKey)
                 .header("Content-Type", "application/octet-stream")
                 .header("x-upsert", "true")
                 .POST(HttpRequest.BodyPublishers.ofByteArray(encryptedData))
@@ -41,8 +41,7 @@ public class SupabaseStorageService {
         if (response.statusCode() >= 200 && response.statusCode() < 300) {
             return path;
         } else {
-            // Simulated fallback for sandbox/preview
-            return "simulated_storage_path/" + path;
+            throw new RuntimeException("Supabase upload failed: " + response.statusCode() + " - " + response.body());
         }
     }
 
@@ -52,6 +51,7 @@ public class SupabaseStorageService {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(downloadUrl))
                 .header("Authorization", "Bearer " + serviceRoleKey)
+                .header("apikey", serviceRoleKey)
                 .GET()
                 .build();
 
@@ -60,24 +60,24 @@ public class SupabaseStorageService {
         if (response.statusCode() == 200) {
             return response.body();
         } else {
-            // Simulated byte payload
-            return "SIMULATED_ENCRYPTED_VAULT_BYTES".getBytes();
+            throw new RuntimeException("Supabase download failed: " + response.statusCode());
         }
     }
 
-    public boolean deleteEncryptedFile(String filePath) {
-        try {
-            String deleteUrl = supabaseUrl + "/storage/v1/object/" + storageBucket + "/" + filePath;
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(deleteUrl))
-                    .header("Authorization", "Bearer " + serviceRoleKey)
-                    .DELETE()
-                    .build();
+    public boolean deleteEncryptedFile(String filePath) throws Exception {
+        String deleteUrl = supabaseUrl + "/storage/v1/object/" + storageBucket + "/" + filePath;
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(deleteUrl))
+                .header("Authorization", "Bearer " + serviceRoleKey)
+                .header("apikey", serviceRoleKey)
+                .DELETE()
+                .build();
 
-            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-            return response.statusCode() == 200;
-        } catch (Exception e) {
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() >= 200 && response.statusCode() < 300) {
             return true;
         }
+
+        throw new RuntimeException("Supabase delete failed: " + response.statusCode() + " - " + response.body());
     }
 }

@@ -6,7 +6,6 @@ import {
   ShieldCheck,
   FileCheck,
   Users,
-  ArrowRight,
   LogIn,
   UserPlus,
 } from 'lucide-react';
@@ -57,26 +56,6 @@ export function LandingPage() {
             </div>
           </Link>
 
-          <div className="flex items-center gap-3">
-            <Link
-              to="/register"
-              className="sleek-btn-secondary"
-            >
-              <UserPlus className="w-4 h-4" /> Register
-            </Link>
-            <Link
-              to="/login"
-              className="sleek-btn-secondary"
-            >
-              <LogIn className="w-4 h-4" /> Sign In
-            </Link>
-            <Link
-              to={isAuthenticated ? "/app/dashboard" : "/login"}
-              className="sleek-btn-primary"
-            >
-              Launch Vault <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
         </div>
       </nav>
 

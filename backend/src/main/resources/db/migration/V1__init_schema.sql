@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS documents (
     encryption_iv VARCHAR(64) NOT NULL,
     checksum_sha256 VARCHAR(64) NOT NULL,
     category VARCHAR(50) NOT NULL,
-    classification VARCHAR(50) DEFAULT 'CONFIDENTIAL', -- PUBLIC, INTERNAL, CONFIDENTIAL, RESTRICTED
+    classification VARCHAR(50) DEFAULT 'CONFIDENTIAL', -- PUBLIC, INTERNAL, CONFIDENTIAL, RESTRICTED, TOP_SECRET
     tags TEXT[],
     version INT DEFAULT 1,
     is_archived BOOLEAN DEFAULT FALSE,
@@ -47,6 +47,11 @@ CREATE TABLE IF NOT EXISTS documents (
     expiry_date TIMESTAMP WITH TIME ZONE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS document_tags (
+    document_id VARCHAR(36) NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+    tag VARCHAR(255)
 );
 
 CREATE TABLE IF NOT EXISTS document_versions (
@@ -90,5 +95,6 @@ CREATE INDEX idx_users_org ON users(organization_id);
 CREATE INDEX idx_users_email ON users(email);
 CREATE INDEX idx_docs_org ON documents(organization_id);
 CREATE INDEX idx_docs_owner ON documents(owner_id);
+CREATE INDEX idx_document_tags_doc ON document_tags(document_id);
 CREATE INDEX idx_audit_org_ts ON audit_logs(organization_id, timestamp DESC);
 CREATE INDEX idx_audit_user ON audit_logs(user_id);

@@ -25,9 +25,8 @@ import { useSelector } from 'react-redux';
 import { ROLES } from '../../constants/roles';
 
 export function Sidebar({ collapsed, setCollapsed }) {
-  const { user, role, switchRole, logout } = useAuth();
+  const { user, role, logout } = useAuth();
   const navigate = useNavigate();
-  const [roleDropdownOpen, setRoleDropdownOpen] = useState(false);
   const unreadCount = useSelector((state) => state.notification.notifications.filter((n) => !n.read).length);
 
   // Role-aware navigation definitions
@@ -49,8 +48,8 @@ export function Sidebar({ collapsed, setCollapsed }) {
       items: [
         { label: 'User Management', icon: Users, path: '/app/users', roles: [ROLES.ADMIN] },
         { label: 'Role Matrix & KMS', icon: UserCheck, path: '/app/roles', roles: [ROLES.ADMIN] },
-        { label: 'Zero-Trust Audit Logs', icon: ShieldAlert, path: '/app/audit' },
-        { label: 'Analytics & Threat Map', icon: Activity, path: '/app/analytics' },
+        { label: 'Zero-Trust Audit Logs', icon: ShieldAlert, path: '/app/audit', roles: [ROLES.ADMIN, ROLES.MANAGER] },
+        { label: 'Analytics & Threat Map', icon: Activity, path: '/app/analytics', roles: [ROLES.ADMIN, ROLES.MANAGER] },
       ],
     },
     {
@@ -63,11 +62,6 @@ export function Sidebar({ collapsed, setCollapsed }) {
       ],
     },
   ];
-
-  const handleRoleSelect = (newRole) => {
-    switchRole(newRole);
-    setRoleDropdownOpen(false);
-  };
 
   const handleLogout = () => {
     logout();
@@ -106,50 +100,25 @@ export function Sidebar({ collapsed, setCollapsed }) {
           </button>
         </div>
 
-        {/* Quick Enterprise Role Selector Switcher */}
+        {/* Active Enterprise Role Indicator (Static - No role switching after login) */}
         {!collapsed && (
           <div className="p-3 border-b border-slate-800/80 bg-slate-950/40">
-            <div className="relative">
-              <button
-                onClick={() => setRoleDropdownOpen(!roleDropdownOpen)}
-                className="w-full flex items-center justify-between p-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700/60 text-xs font-medium cursor-pointer transition-all"
-              >
-                <div className="flex items-center gap-2">
-                  <div
-                    className={`w-2 h-2 rounded-full ${
-                      role === 'ADMIN'
-                        ? 'bg-rose-500 shadow-rose-500/50 shadow-sm'
-                        : role === 'MANAGER'
-                        ? 'bg-amber-500 shadow-amber-500/50 shadow-sm'
-                        : 'bg-emerald-500 shadow-emerald-500/50 shadow-sm'
-                    }`}
-                  ></div>
-                  <span className="text-slate-200 font-semibold">Active Role: {role}</span>
-                </div>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
-              </button>
-
-              {roleDropdownOpen && (
-                <div className="absolute top-full left-0 right-0 mt-1.5 bg-slate-900 border border-slate-800 rounded-xl shadow-xl z-50 p-1 space-y-1">
-                  <div className="text-[10px] font-mono uppercase text-slate-500 px-2.5 py-1">
-                    Simulate Role Switch
-                  </div>
-                  {['ADMIN', 'MANAGER', 'EMPLOYEE'].map((r) => (
-                    <button
-                      key={r}
-                      onClick={() => handleRoleSelect(r)}
-                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
-                        role === r
-                          ? 'bg-cyan-500/10 text-cyan-400 font-bold'
-                          : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
-                      }`}
-                    >
-                      <span>{r}</span>
-                      {role === r && <Lock className="w-3 h-3 text-cyan-400" />}
-                    </button>
-                  ))}
-                </div>
-              )}
+            <div className="w-full flex items-center justify-between p-2 rounded-xl bg-slate-800/80 border border-slate-700/60 text-xs font-medium">
+              <div className="flex items-center gap-2">
+                <div
+                  className={`w-2 h-2 rounded-full ${
+                    role === 'ADMIN'
+                      ? 'bg-rose-500 shadow-rose-500/50 shadow-sm'
+                      : role === 'MANAGER'
+                      ? 'bg-amber-500 shadow-amber-500/50 shadow-sm'
+                      : 'bg-emerald-500 shadow-emerald-500/50 shadow-sm'
+                  }`}
+                ></div>
+                <span className="text-slate-200 font-semibold">Active Role: {role}</span>
+              </div>
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-700/50">
+                VERIFIED
+              </span>
             </div>
           </div>
         )}
@@ -205,11 +174,9 @@ export function Sidebar({ collapsed, setCollapsed }) {
       <div className="p-3 border-t border-slate-800 bg-slate-950/60">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3 overflow-hidden">
-            <img
-              src={user?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=250'}
-              alt="User"
-              className="w-8 h-8 rounded-full border border-cyan-500/40 flex-shrink-0 object-cover"
-            />
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-xs flex-shrink-0">
+              {user?.name?.charAt(0)?.toUpperCase() || 'U'}
+            </div>
             {!collapsed && (
               <div className="flex flex-col truncate">
                 <span className="text-xs font-semibold text-slate-200 truncate">{user?.name}</span>

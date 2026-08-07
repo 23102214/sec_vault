@@ -2,10 +2,13 @@ import React, { useState } from 'react';
 import { Search, FileText, Users, Shield, Lock, ArrowRight, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import { useAuth } from '../../hooks/useAuth';
+import { ROLES } from '../../constants/roles';
 
 export function CommandPalette({ isOpen, onClose }) {
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
+  const { role } = useAuth();
   const documents = useSelector((state) => state.documents.documents);
 
   if (!isOpen) return null;
@@ -15,11 +18,11 @@ export function CommandPalette({ isOpen, onClose }) {
   );
 
   const quickLinks = [
-    { label: 'Upload Document', icon: FileText, path: '/app/documents/upload' },
-    { label: 'All Documents', icon: Lock, path: '/app/documents' },
-    { label: 'Audit Logs', icon: Shield, path: '/app/audit' },
-    { label: 'User Management', icon: Users, path: '/app/users' },
-  ];
+    { label: 'Upload Document', icon: FileText, path: '/app/documents/upload', roles: [ROLES.ADMIN, ROLES.MANAGER, ROLES.EMPLOYEE] },
+    { label: 'All Documents', icon: Lock, path: '/app/documents', roles: [ROLES.ADMIN, ROLES.MANAGER, ROLES.EMPLOYEE] },
+    { label: 'Audit Logs', icon: Shield, path: '/app/audit', roles: [ROLES.ADMIN, ROLES.MANAGER] },
+    { label: 'User Management', icon: Users, path: '/app/users', roles: [ROLES.ADMIN] },
+  ].filter((item) => !item.roles || item.roles.includes(role));
 
   const handleSelect = (path) => {
     navigate(path);

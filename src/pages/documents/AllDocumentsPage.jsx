@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   FileText,
   Search,
@@ -28,7 +28,7 @@ import { EmptyState } from '../../components/common/EmptyState';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
-export function AllDocumentsPage() {
+export function AllDocumentsPage({ scope }) {
   const navigate = useNavigate();
   const { user } = useAuth();
   const {
@@ -40,7 +40,18 @@ export function AllDocumentsPage() {
     deleteDoc,
     toggleFav,
     requestAccessToDoc,
+    fetchAndSetDocuments,
   } = useDocuments();
+
+  useEffect(() => {
+    fetchAndSetDocuments();
+  }, []);
+
+  const displayDocs = scope === 'my'
+    ? documents.filter((d) => d.ownerEmail === user?.email)
+    : scope === 'shared'
+    ? documents.filter((d) => d.ownerEmail !== user?.email)
+    : documents;
 
   const [viewMode, setViewMode] = useState('table'); // 'table' | 'grid'
   const [selectedIds, setSelectedIds] = useState([]);
@@ -49,10 +60,10 @@ export function AllDocumentsPage() {
   const [requestDoc, setRequestDoc] = useState(null);
 
   const handleSelectAll = () => {
-    if (selectedIds.length === documents.length) {
+    if (selectedIds.length === displayDocs.length) {
       setSelectedIds([]);
     } else {
-      setSelectedIds(documents.map((d) => d.id));
+      setSelectedIds(displayDocs.map((d) => d.id));
     }
   };
 
@@ -167,7 +178,7 @@ export function AllDocumentsPage() {
       </div>
 
       {/* Main View Display */}
-      {documents.length === 0 ? (
+      {displayDocs.length === 0 ? (
         <EmptyState
           title="No Encrypted Documents Match Filters"
           description="Try adjusting your classification filters or upload a new document to your vault."
@@ -182,7 +193,7 @@ export function AllDocumentsPage() {
                 <tr>
                   <th className="p-4 w-10">
                     <button onClick={handleSelectAll} className="cursor-pointer text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
-                      {selectedIds.length === documents.length ? (
+                      {selectedIds.length === displayDocs.length ? (
                         <CheckSquare className="w-4 h-4 text-[#0A5BD3] dark:text-blue-400" />
                       ) : (
                         <Square className="w-4 h-4" />
@@ -198,7 +209,7 @@ export function AllDocumentsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-sans">
-                {documents.map((doc) => {
+                {displayDocs.map((doc) => {
                   const isSelected = selectedIds.includes(doc.id);
                   const isFav = favorites.includes(doc.id);
 
@@ -234,16 +245,16 @@ export function AllDocumentsPage() {
                           </div>
                           <div>
                             <p className="font-bold text-slate-900 dark:text-slate-200">{doc.title}</p>
-                            <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">SHA256: {doc.checksumSHA256?.substring(0, 16)}...</span>
+                            <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">SHA256: {(doc.checksumSha256 || doc.checksumSHA256)?.substring(0, 16)}...</span>
                           </div>
                         </div>
                       </td>
                       <td className="p-4">
                         <EncryptionBadge classification={doc.classification} />
                       </td>
-                      <td className="p-4 text-slate-700 dark:text-slate-300 font-medium">{doc.owner}</td>
-                      <td className="p-4 text-slate-500 dark:text-slate-400 font-mono">{formatBytes(doc.fileSize)}</td>
-                      <td className="p-4 text-slate-500 dark:text-slate-400">{formatDate(doc.uploadedAt)}</td>
+                      <td className="p-4 text-slate-700 dark:text-slate-300 font-medium">{doc.ownerName || doc.owner}</td>
+                      <td className="p-4 text-slate-500 dark:text-slate-400 font-mono">{formatBytes(doc.fileSizeBytes || doc.fileSize)}</td>
+                      <td className="p-4 text-slate-500 dark:text-slate-400">{formatDate(doc.createdAt || doc.uploadedAt)}</td>
                       <td className="p-4 text-right">
                         <div className="flex items-center justify-end gap-2">
                           <button
@@ -282,7 +293,7 @@ export function AllDocumentsPage() {
       ) : (
         /* Grid View */
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {documents.map((doc) => (
+          {displayDocs.map((doc) => (
             <div
               key={doc.id}
               className="sleek-card p-5 space-y-4 hover:border-blue-300 dark:hover:border-blue-500/30 transition-all group relative"
@@ -300,7 +311,7 @@ export function AllDocumentsPage() {
               </div>
 
               <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-mono">
-                <span>{formatBytes(doc.fileSize)}</span>
+                <span>{formatBytes(doc.fileSizeBytes || doc.fileSize)}</span>
                 <div className="flex items-center gap-1">
                   <button
                     onClick={() => setPreviewDoc(doc)}
